@@ -2,6 +2,7 @@ package com.emppf.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import java.util.List;
 
@@ -10,7 +11,7 @@ import java.util.List;
 @Getter
 @Setter
 @Entity(name = "t_entreprises")
-
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Entreprises {
 
     @Id

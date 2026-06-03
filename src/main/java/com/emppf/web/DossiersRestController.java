@@ -1,4 +1,6 @@
 package com.emppf.web;
+import com.emppf.dto.DossiersDTO;
+import com.emppf.dto.EntityMapper;
 import com.emppf.dao.DossiersRepository;
 import com.emppf.model.Dossiers;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -7,6 +9,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
+
 @RestController
 @RequestMapping("/dossiers")
 @CrossOrigin("*")
@@ -17,30 +21,33 @@ public class DossiersRestController {
             this.dossiersRepository = dossiersRepository;
         }
         @GetMapping
-        public List<Dossiers> findAll() {
-            return dossiersRepository.findAll();
+        public List<DossiersDTO> findAll() {
+            return dossiersRepository.findAll().stream()
+                    .map(EntityMapper::toDTO)
+                    .collect(Collectors.toList());
         }
 
         @GetMapping("/{id}")
-        public ResponseEntity<Dossiers> findById(@PathVariable Long id) {
+        public ResponseEntity<DossiersDTO> findById(@PathVariable Long id) {
             return dossiersRepository.findById(id)
+                    .map(EntityMapper::toDTO)
                     .map(ResponseEntity::ok)
                     .orElse(ResponseEntity.notFound().build());
         }
 
         @PostMapping
-        public Dossiers save(@RequestBody Dossiers dossiers) {
-            return dossiersRepository.save(dossiers);
+        public DossiersDTO save(@RequestBody Dossiers dossiers) {
+            return EntityMapper.toDTO(dossiersRepository.save(dossiers));
         }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Dossiers> update(
+    public ResponseEntity<DossiersDTO> update(
             @PathVariable Long id,
             @RequestBody Dossiers dossiers) {
         return dossiersRepository.findById(id)
                 .map(d -> {
                     dossiers.setId(id);
-                    return ResponseEntity.ok(dossiersRepository.save(dossiers));
+                    return ResponseEntity.ok(EntityMapper.toDTO(dossiersRepository.save(dossiers)));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }

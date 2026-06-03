@@ -10,7 +10,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @Getter
 @Setter
-@Entity(name = "t_odre_de_service")
+@Entity(name = "t_ordre_de_service")
 
 public class OrdreDeService {
     @Id

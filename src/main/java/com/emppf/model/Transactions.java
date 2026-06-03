@@ -23,6 +23,9 @@ public class Transactions {
     private String description;
     @Enumerated(EnumType.STRING)
     private TypeTransaction type;
+    @OneToOne
+    @JoinColumn(name = "facture_id")
+    private Facture facture;
     @ManyToOne
     @JoinColumn(name = "contracts_id")
     private Contracts contracts;

@@ -1,11 +1,14 @@
 package com.emppf.web;
 
+import com.emppf.dto.EntityMapper;
+import com.emppf.dto.EntreprisesDTO;
 import com.emppf.dao.EntreprisesRepository;
 import com.emppf.model.Entreprises;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/entreprises")
@@ -17,30 +20,33 @@ public class EntreprisesRestController {
         this.entreprisesRepository = entreprisesRepository;
     }
     @GetMapping
-    public List<Entreprises> findAll() {
-        return entreprisesRepository.findAll();
+    public List<EntreprisesDTO> findAll() {
+        return entreprisesRepository.findAll().stream()
+                .map(EntityMapper::toDTO)
+                .collect(Collectors.toList());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Entreprises> findById(@PathVariable Long id) {
+    public ResponseEntity<EntreprisesDTO> findById(@PathVariable Long id) {
         return entreprisesRepository.findById(id)
+                .map(EntityMapper::toDTO)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public Entreprises save(@RequestBody Entreprises entreprises) {
-        return entreprisesRepository.save(entreprises);
+    public EntreprisesDTO save(@RequestBody Entreprises entreprises) {
+        return EntityMapper.toDTO(entreprisesRepository.save(entreprises));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Entreprises> update(
+    public ResponseEntity<EntreprisesDTO> update(
             @PathVariable Long id,
             @RequestBody Entreprises entreprises) {
         return entreprisesRepository.findById(id)
                 .map(e -> {
                     entreprises.setId(id);
-                    return ResponseEntity.ok(entreprisesRepository.save(entreprises));
+                    return ResponseEntity.ok(EntityMapper.toDTO(entreprisesRepository.save(entreprises)));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }

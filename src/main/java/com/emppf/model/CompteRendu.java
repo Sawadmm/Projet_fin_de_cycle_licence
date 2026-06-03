@@ -19,8 +19,11 @@ public class CompteRendu {
     private String titre;
     @ManyToOne(fetch = FetchType.LAZY)
     private Markets markets;
+    @OneToOne
+    @JoinColumn(name = "inspection_id")
+    private Inspection inspection;
     @ManyToOne(fetch = FetchType.LAZY)
-    private Users service_technique;
+    private Users auteur;
     private String contenu;
     private Integer pourcentageAvancement;
     private LocalDate dateRedaction;

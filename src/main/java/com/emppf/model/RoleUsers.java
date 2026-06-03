@@ -6,5 +6,8 @@ public enum RoleUsers {
     DAF,
     PRM,
     SERVICES_TECHNIQUES,
-    ENTREPRISES
+    ENTREPRISES,
+    CONTROLE_FINANCIER,
+    CMPPF,
+    SG_PRESIDENCE
 }

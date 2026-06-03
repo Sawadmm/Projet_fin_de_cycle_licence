@@ -1,11 +1,14 @@
 package com.emppf.web;
 
+import com.emppf.dto.EntityMapper;
+import com.emppf.dto.UsersDTO;
 import com.emppf.dao.UsersRepository;
 import com.emppf.model.Users;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/users")
@@ -17,31 +20,34 @@ public class UsersRestController {
         this.usersRepository = usersRepository;
     }
     @GetMapping
-    public List<Users> findAll() {
-        return usersRepository.findAll();
+    public List<UsersDTO> findAll() {
+        return usersRepository.findAll().stream()
+                .map(EntityMapper::toDTO)
+                .collect(Collectors.toList());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Users> findById(@PathVariable Long id) {
+    public ResponseEntity<UsersDTO> findById(@PathVariable Long id) {
         return usersRepository.findById(id)
+                .map(EntityMapper::toDTO)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public Users save(@RequestBody Users users) {
-        return usersRepository.save(users);
+    public UsersDTO save(@RequestBody Users users) {
+        return EntityMapper.toDTO(usersRepository.save(users));
     }
 
 
     @PutMapping("/{id}")
-    public ResponseEntity<Users> update(
+    public ResponseEntity<UsersDTO> update(
             @PathVariable Long id,
             @RequestBody Users users) {
         return usersRepository.findById(id)
                 .map(u -> {
                     users.setId(id);
-                    return ResponseEntity.ok(usersRepository.save(users));
+                    return ResponseEntity.ok(EntityMapper.toDTO(usersRepository.save(users)));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }

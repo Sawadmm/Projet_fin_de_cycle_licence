@@ -10,7 +10,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @Getter
 @Setter
-@Entity(name = "t_ganrantie_bonne_execution")
+@Entity(name = "t_garantie_bonne_execution")
 
 public class GarantieBonneExecution {
 

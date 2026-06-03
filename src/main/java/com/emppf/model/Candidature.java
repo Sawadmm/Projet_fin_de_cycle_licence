@@ -18,6 +18,9 @@ public class Candidature {
     private Long id;
     @Enumerated(EnumType.STRING)
     private StatutCandidature statut;
+    private boolean notificationPapierTransmise = false;
+    private Double montantOffre;
+    private boolean analyseFinanciereConforme = false;
     @ManyToOne
     @JoinColumn(name = "markets_id")
     private Markets markets;

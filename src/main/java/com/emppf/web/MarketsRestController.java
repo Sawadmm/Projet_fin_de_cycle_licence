@@ -1,5 +1,7 @@
 package com.emppf.web;
 
+import com.emppf.dto.EntityMapper;
+import com.emppf.dto.MarketsDTO;
 import com.emppf.dao.MarketsRepository;
 import com.emppf.model.Markets;
 import com.emppf.model.StatusMarket;
@@ -8,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.PostMapping;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/markets")
@@ -19,29 +22,32 @@ public class MarketsRestController {
         this.marketsRepository = marketsRepository;
     }
     @GetMapping
-    public List<Markets> findAll() {
-        return marketsRepository.findAll();
+    public List<MarketsDTO> findAll() {
+        return marketsRepository.findAll().stream()
+                .map(EntityMapper::toDTO)
+                .collect(Collectors.toList());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Markets> findById(@PathVariable Long id) {
+    public ResponseEntity<MarketsDTO> findById(@PathVariable Long id) {
         return marketsRepository.findById(id)
+                .map(EntityMapper::toDTO)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public Markets save(@RequestBody Markets markets) {
-        return marketsRepository.save(markets);
+    public MarketsDTO save(@RequestBody Markets markets) {
+        return EntityMapper.toDTO(marketsRepository.save(markets));
     }
     @PutMapping("/{id}")
-    public ResponseEntity<Markets> update(
+    public ResponseEntity<MarketsDTO> update(
             @PathVariable Long id,
             @RequestBody Markets markets) {
         return marketsRepository.findById(id)
                 .map(m -> {
                     markets.setId(id);
-                    return ResponseEntity.ok(marketsRepository.save(markets));
+                    return ResponseEntity.ok(EntityMapper.toDTO(marketsRepository.save(markets)));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }

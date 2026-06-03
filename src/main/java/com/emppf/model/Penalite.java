@@ -8,7 +8,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @Getter
 @Setter
-@Entity(name = "t_pénalité")
+@Entity(name = "t_penalites")
 public class Penalite {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -16,8 +16,8 @@ public class Penalite {
 
 
     @ManyToOne
-    @JoinColumn(name = "markets_id")
-    private Markets markets;
+    @JoinColumn(name = "contract_id")
+    private Contracts contract;
 
     private Integer joursRetard;
     private Double tauxPenalite;

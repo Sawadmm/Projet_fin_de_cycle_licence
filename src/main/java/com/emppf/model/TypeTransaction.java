@@ -2,5 +2,8 @@ package com.emppf.model;
 
 public enum TypeTransaction {
     AVANCE,
-    GARANTIE
+    GARANTIE,
+    SOLDE,
+    RETENUE_GARANTIE,
+    DECOMPTE
 }
