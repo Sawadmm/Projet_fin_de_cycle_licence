@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- ✅ Spring Boot 3.5.14 (dernière version stable, avril 2026) -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.14</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.emppf</groupId>
+    <artifactId>backendServices</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>backendServices</name>
+    <description>Backend Services Project</description>
+
+    <properties>
+        <java.version>17</java.version>
+
+        <!--
+            Les propriétés ci-dessous surchargent les versions gérées par le BOM Spring Boot.
+            Spring Boot 3.5.x gère déjà Logback, Jackson et Tomcat à des versions corrigées,
+            mais on les fixe explicitement pour garantir les versions minimales souhaitées.
+        -->
+
+        <!-- Logback : corrige CVE-2024-12798, CVE-2025-11226, CVE-2026-1225, CVE-2024-12801 -->
+        <logback.version>1.5.18</logback.version>
+
+        <!-- Jackson : corrige WS-2026-0003 -->
+        <jackson-bom.version>2.18.3</jackson-bom.version>
+
+        <!-- Tomcat : corrige tous les CVE critiques listés (9.x et 7.x) -->
+        <tomcat.version>10.1.40</tomcat.version>
+
+        <!-- json-smart : corrige CVE-2024-57699 (transitif via nimbus-jose-jwt) -->
+        <json-smart.version>2.5.2</json-smart.version>
+
+        <!-- xmlunit : corrige CVE-2024-31573 (scope test uniquement) -->
+        <xmlunit.version>2.10.0</xmlunit.version>
+    </properties>
+
+    <dependencies>
+        <!-- Web starter -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- JPA starter -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!--
+            ✅ MySQL 9.6.0 : corrige CVE-2023-22102 (8.0.33 → 9.6.0 -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>9.6.0</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- Tests -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <!--
+        dependencyManagement : utilisé uniquement pour forcer des versions
+        plus récentes que celles fournies par le BOM Spring Boot parent.
+        IMPORTANT : ne jamais y fixer des versions vulnérables.
+    -->
+    <dependencyManagement>
+        <dependencies>
+
+            <!-- Logback corrigé -->
+            <dependency>
+                <groupId>ch.qos.logback</groupId>
+                <artifactId>logback-classic</artifactId>
+                <version>${logback.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ch.qos.logback</groupId>
+                <artifactId>logback-core</artifactId>
+                <version>${logback.version}</version>
+            </dependency>
+
+            <!-- Jackson corrigé -->
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-core</artifactId>
+                <version>${jackson-bom.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-databind</artifactId>
+                <version>${jackson-bom.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-annotations</artifactId>
+                <version>${jackson-bom.version}</version>
+            </dependency>
+
+            <!-- Tomcat corrigé -->
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-core</artifactId>
+                <version>${tomcat.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-websocket</artifactId>
+                <version>${tomcat.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-el</artifactId>
+                <version>${tomcat.version}</version>
+            </dependency>
+
+            <!-- json-smart corrigé -->
+            <dependency>
+                <groupId>net.minidev</groupId>
+                <artifactId>json-smart</artifactId>
+                <version>${json-smart.version}</version>
+            </dependency>
+
+            <!-- xmlunit corrigé (scope test) -->
+            <dependency>
+                <groupId>org.xmlunit</groupId>
+                <artifactId>xmlunit-core</artifactId>
+                <version>${xmlunit.version}</version>
+            </dependency>
+
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+
+            <!--
+                ✅ OWASP Dependency-Check 12.2.2 (mai 2026)
+                Fait échouer le build si un CVE >= 7.0 est détecté.
+                Prérequis : une clé API NVD est fortement recommandée
+                (https://nvd.nist.gov/developers/request-an-api-key)
+                à configurer dans ~/.m2/settings.xml via la propriété
+                nvdApiKey pour éviter les limites de débit NVD.
+            -->
+            <plugin>
+                <groupId>org.owasp</groupId>
+                <artifactId>dependency-check-maven</artifactId>
+                <version>12.2.2</version>
+                <configuration>
+                    <failBuildOnCVSS>7</failBuildOnCVSS>
+                    <!-- Décommenter et renseigner si vous avez une clé NVD API : -->
+                    <!-- <nvdApiKey>${nvdApiKey}</nvdApiKey> -->
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
